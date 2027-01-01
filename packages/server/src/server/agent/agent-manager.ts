@@ -5336,8 +5336,7 @@ export class AgentManager {
     ) {
       return;
     }
-    this.touchUpdatedAt(agent);
-    await this.persistAndEmitState(agent, { title: normalizedTitle });
+    await this.persistAndEmitState(agent, { title: normalizedTitle, touchUpdatedAt: true });
   }
 
   async setLabels(agentId: string, labels: Record<string, string>): Promise<void> {
@@ -8726,7 +8725,7 @@ export class AgentManager {
   /** Stores the agent as it is. `persistSnapshot` reads the session's controls first. */
   private async writeSnapshot(agent: ManagedAgent, options?: SnapshotOverrides): Promise<void> {
     if (!this.registry || agent.internal) {
-      if (options?.pendingFields) {
+      if (options?.pendingFields || options?.touchUpdatedAt) {
         Object.assign(agent, options.pendingFields);
         this.touchUpdatedAt(agent);
       }
